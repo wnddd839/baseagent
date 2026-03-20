@@ -1,0 +1,78 @@
+server:
+  port: 9000
+
+spring:
+  application:
+    name: base-agent-java
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:h2:mem:agentdb}
+    driver-class-name: ${SPRING_DATASOURCE_DRIVER:org.h2.Driver}
+    username: ${SPRING_DATASOURCE_USERNAME:sa}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE:10}
+      minimum-idle: ${SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE:5}
+      idle-timeout: ${SPRING_DATASOURCE_HIKARI_IDLE_TIMEOUT:300000}
+      connection-timeout: ${SPRING_DATASOURCE_HIKARI_CONNECTION_TIMEOUT:20000}
+  jpa:
+    hibernate:
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:update}
+    show-sql: ${SPRING_JPA_SHOW_SQL:false}
+    properties:
+      hibernate:
+        format_sql: ${SPRING_JPA_HIBERNATE_FORMAT_SQL:true}
+        dialect: ${SPRING_JPA_HIBERNATE_DIALECT:org.hibernate.dialect.H2Dialect}
+  h2:
+    console:
+      enabled: ${SPRING_H2_CONSOLE_ENABLED:true}
+      path: /h2-console
+
+spring.ai:
+  openai:
+    api-key: ${OPENAI_API_KEY:}
+    base-url: ${OPENAI_BASE_URL:https://api.openai.com}
+    chat:
+      options:
+        model: ${OPENAI_MODEL:gpt-4o-mini}
+        temperature: 0.7
+
+planner:
+  llm:
+    enabled: ${PLANNER_LLM_ENABLED:true}
+    timeout-seconds: 30
+    max-retries: 2
+    fallback-on-error: true
+    max-steps: 10
+
+selector:
+  semantic-enabled: ${SELECTOR_SEMANTIC_ENABLED:true}
+  confidence-threshold: ${SELECTOR_CONFIDENCE_THRESHOLD:0.8}
+  max-candidates: ${SELECTOR_MAX_CANDIDATES:3}
+  fallback-enabled: ${SELECTOR_FALLBACK_ENABLED:true}
+  cache-ttl-minutes: ${SELECTOR_CACHE_TTL_MINUTES:5}
+
+agent:
+  workspace: ./data
+  systems-dir: ./systems
+  default-risk-threshold: high
+  "http-connect-timeout-ms": 3000
+  "http-read-timeout-ms": 10000
+  api-key: ${AGENT_API_KEY:}
+  execution:
+    mode: ${AGENT_EXECUTION_MODE:http}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.baseagent: INFO
+    org.springframework.ai: WARN

@@ -1,0 +1,122 @@
+version: '3.8'
+
+services:
+  # PostgreSQL 数据库
+  postgres:
+    image: postgres:16-alpine
+    container_name: base-agent-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-baseagent}
+      POSTGRES_USER: ${POSTGRES_USER:-baseagent}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "127.0.0.1:5432:5432"  # 仅本地访问
+    networks:
+      - base-agent-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-baseagent}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Base Agent 应用
+  base-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: base-agent-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # 数据库配置
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-baseagent}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-baseagent}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      
+      # 应用配置
+      SERVER_PORT: 9000
+      AGENT_API_KEY: ${AGENT_API_KEY}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      
+      # 日志配置
+      LOGGING_LEVEL_COM_BASEAGENT: INFO
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_AI: WARN
+    volumes:
+      - ./data/agent:/app/data
+      - ./data/logs:/app/logs
+      - ./systems:/app/systems:ro
+      - ./config/application.yml:/app/config/application.yml:ro
+    ports:
+      - "9000:9000"
+    networks:
+      - base-agent-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Nginx 反向代理（可选）
+  nginx:
+    image: nginx:alpine
+    container_name: base-agent-nginx
+    restart: unless-stopped
+    depends_on:
+      - base-agent
+    volumes:
+      - ./config/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./data/logs/nginx:/var/log/nginx
+      - /etc/letsencrypt:/etc/letsencrypt:ro  # SSL证书
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - base-agent-network
+
+  # Prometheus 监控（可选）
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: base-agent-prometheus
+    restart: unless-stopped
+    volumes:
+      - ./config/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./data/prometheus:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"  # 仅本地访问
+    networks:
+      - base-agent-network
+
+  # Grafana 可视化（可选）
+  grafana:
+    image: grafana/grafana:latest
+    container_name: base-agent-grafana
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+    volumes:
+      - ./data/grafana:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"  # 仅本地访问
+    networks:
+      - base-agent-network
+
+networks:
+  base-agent-network:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  agent-data:
+  prometheus-data:
+  grafana-data:

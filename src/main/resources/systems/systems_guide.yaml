@@ -1,0 +1,41 @@
+version: 1
+systems:
+  - id: mail_triage
+    name: Mail Triage System
+    description: Email triage and classification system
+    keywords:
+      - mail
+      - email
+      - 邮件
+      - 邮箱
+    mode: http
+    endpoint: http://localhost:8080/agent/execute
+    risk_level: medium
+    output_review_required: true
+    timeout: 30
+
+  - id: file_search
+    name: File Search System
+    description: File search and retrieval system
+    keywords:
+      - file
+      - search
+      - 文件
+      - 搜索
+    mode: http
+    endpoint: http://localhost:8081/agent/execute
+    risk_level: low
+    timeout: 10
+
+  - id: shell_command
+    name: Shell Command System
+    description: Execute shell commands
+    keywords:
+      - shell
+      - command
+      - execute
+      - 命令
+    mode: http
+    endpoint: http://localhost:8082/agent/execute
+    risk_level: high
+    timeout: 60

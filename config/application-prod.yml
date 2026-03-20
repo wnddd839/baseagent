@@ -1,0 +1,165 @@
+# Base Agent Java 生产环境配置
+# 文件: config/application-prod.yml
+
+server:
+  port: 9000
+  shutdown: graceful
+  tomcat:
+    threads:
+      max: 200
+      min-spare: 10
+    max-connections: 8192
+    accept-count: 100
+    connection-timeout: 20000
+
+spring:
+  application:
+    name: base-agent-java
+  profiles:
+    active: prod
+  
+  # 数据源配置（通过环境变量覆盖）
+  datasource:
+    url: jdbc:postgresql://localhost:5432/baseagent
+    username: baseagent
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      idle-timeout: 300000
+      connection-timeout: 20000
+      max-lifetime: 1200000
+      leak-detection-threshold: 60000
+  
+  # JPA 配置
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: false
+        jdbc:
+          batch_size: 25
+        order_inserts: true
+        order_updates: true
+        query.in_clause_parameter_padding: true
+    open-in-view: false
+  
+  # 优雅关闭
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  
+  # Jackson配置
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    time-zone: Asia/Shanghai
+
+# Spring AI 配置
+spring.ai:
+  openai:
+    api-key: ${OPENAI_API_KEY:}
+    base-url: ${OPENAI_BASE_URL:https://api.openai.com}
+    chat:
+      options:
+        model: ${OPENAI_MODEL:gpt-4o-mini}
+        temperature: 0.7
+        max-tokens: 2000
+
+# Agent 配置
+agent:
+  workspace: /app/data
+  systems-dir: /app/systems
+  default-risk-threshold: high
+  http-connect-timeout-ms: 5000
+  http-read-timeout-ms: 30000
+  api-key: ${AGENT_API_KEY:}
+
+# Planner 配置
+planner:
+  llm:
+    enabled: ${PLANNER_LLM_ENABLED:true}
+    timeout-seconds: 60
+    max-retries: 3
+    fallback-on-error: true
+    max-steps: 20
+
+# 监控配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    tags:
+      application: base-agent-java
+  server:
+    port: 9001  # 管理端口（可选）
+
+# 日志配置
+logging:
+  level:
+    com.baseagent: INFO
+    org.springframework.ai: WARN
+    org.springframework.security: WARN
+    org.hibernate.SQL: WARN
+    org.hibernate.type.descriptor.sql.BasicBinder: WARN
+  file:
+    name: /app/logs/base-agent.log
+  logback:
+    rollingpolicy:
+      max-file-size: 100MB
+      max-history: 30
+      total-size-cap: 1GB
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# 安全配置
+security:
+  require-ssl: false  # 如果使用Nginx SSL终止，设为false
+
+# 缓存配置（可选）
+# spring:
+#   cache:
+#     type: redis
+#   redis:
+#     host: localhost
+#     port: 6379
+
+# 异步配置
+spring:
+  task:
+    execution:
+      pool:
+        core-size: 8
+        max-size: 16
+        queue-capacity: 100
+      thread-name-prefix: agent-async-
+    scheduling:
+      pool:
+        size: 4
+
+# 文件上传配置
+spring:
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+
+# 国际化配置
+spring:
+  messages:
+    basename: i18n/messages
+    encoding: UTF-8

@@ -1,0 +1,39 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mvn clean:*)",
+      "Bash(mvn test:*)",
+      "Bash(mvn compile:*)",
+      "Bash(git -C /d/wyy/agent-java diff --staged)",
+      "Bash(mvn -f /d/wyy/agent-java/pom.xml test)",
+      "Bash(powershell -Command \"Get-Process | Where-Object { $_.Name -like ''*java*'' } | Select-Object -First 10 Name,Id\")",
+      "Bash(claude mcp:*)",
+      "Bash(where claude:*)",
+      "Bash(npm list:*)",
+      "Bash(npm root:*)",
+      "Bash(cmd.exe /c \"npm root -g\")",
+      "Bash(powershell.exe -Command \"npm root -g\")",
+      "Bash(/c/Users/Administrator/AppData/Roaming/npm/claude mcp:*)",
+      "Bash(export PATH=\"/d/python:/d/python/Scripts:$PATH\" && echo \"PATH updated\" && which pip)",
+      "Bash(setx PATH \"%PATH%;D:\\\\python;D:\\\\python\\\\Scripts\" /M)",
+      "Bash(cmd //c \"setx PATH \\\\\"%PATH%;D:\\\\python;D:\\\\python\\\\Scripts\\\\\" /M\")",
+      "Bash(reg add:*)",
+      "Bash(powershell.exe -Command \"[Environment]::GetEnvironmentVariable\\('Path', 'Machine'\\)\" 2>/dev/null || echo \"cannot read\")",
+      "Bash(which java:*)",
+      "Bash(cd \"D:/wyy/agent-java\" && \"/c/Users/Administrator/.m2/wrapper/dists/apache-maven-3.9.12-bin/5nmfsn99br87k5d4ajlekdq10k/apache-maven-3.9.12/bin/mvn.cmd\" test -Dtest=\"**/planner/**Test\" -q 2>&1 | tail -80)",
+      "Bash(cd \"D:/wyy/agent-java\" && \"/c/Users/Administrator/.m2/wrapper/dists/apache-maven-3.9.12-bin/5nmfsn99br87k5d4ajlekdq10k/apache-maven-3.9.12/bin/mvn.cmd\" test -Dtest=\"**/planner/**Test\" 2>&1 | tail -80)",
+      "Bash(cd \"D:/wyy/agent-java\" && \"/c/Users/Administrator/.m2/wrapper/dists/apache-maven-3.9.12-bin/5nmfsn99br87k5d4ajlekdq10k/apache-maven-3.9.12/bin/mvn.cmd\" test -Dtest=\"**/planner/**Test\" 2>&1 | tail -40)",
+      "Read(//c/Program Files/**)",
+      "Bash(cd \"D:/wyy/agent-java\" && javac -version 2>&1)",
+      "Bash(ls -la \"D:/wyy/agent-java/mvnw\"* 2>/dev/null || ls -la \"D:/wyy/agent-java/\"*.bat 2>/dev/null | head -5)",
+      "Bash(cd D:/wyy/agent-java && D:/maven/apache-maven-3.9.6/bin/mvn.cmd test -Dtest=\"**/planner/**Test,**/service/**Test,**/executor/**Test\" 2>&1 | head -100)",
+      "Read(//d/maven//**)",
+      "Read(//d//**)",
+      "Bash(/d/maven/apache-maven-3.9.12/bin/mvn test:*)",
+      "Bash(cd D:/wyy/agent-java && sed -i 's/return manifest != null && systemId != null && systemId.equals\\(manifest.getId\\(\\)\\);/return manifest != null \\\\&\\\\& systemId != null \\\\&\\\\& !systemId.isEmpty\\(\\) \\\\&\\\\& systemId.equals\\(manifest.getId\\(\\)\\);/' src/main/java/com/baseagent/executor/AbstractSystemExecutor.java)",
+      "Bash(cd D:/wyy/agent-java && /d/maven/apache-maven-3.9.12/bin/mvn test -Dtest=\"AbstractSystemExecutorTest#shouldHandleNullValueInRequiredField\" -q 2>&1 | head -40)",
+      "Bash(cd D:/wyy/agent-java && sed -i 's/String error = executor.validateInput\\(Map.of\\(\"field1\", null\\)\\);/Map<String, Object> inputWithNull = new HashMap<>\\(\\);\\\\n        inputWithNull.put\\(\"field1\", null\\);\\\\n        String error = executor.validateInput\\(inputWithNull\\);/' src/test/java/com/baseagent/executor/AbstractSystemExecutorTest.java)",
+      "Bash(/d/maven/apache-maven-3.9.12/bin/mvn jacoco:report 2>&1 | tail -30)"
+    ]
+  }
+}
